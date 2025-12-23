@@ -1,0 +1,163 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Total Berita</p>
+                <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats.total_news }}</p>
+                <p class="text-sm text-green-500 mt-1">{{ stats.published_news }} terbit</p>
+            </div>
+            <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-newspaper text-blue-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Total Pengguna</p>
+                <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats.total_users }}</p>
+                <p class="text-sm text-green-500 mt-1">{{ stats.active_users }} aktif</p>
+            </div>
+            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-users text-green-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Diskusi Forum</p>
+                <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats.total_posts }}</p>
+            </div>
+            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-comments text-purple-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Total Komentar</p>
+                <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats.total_comments }}</p>
+            </div>
+            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-comment-dots text-orange-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ CARD IKLAN -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Total Iklan</p>
+                <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats.total_ads }}</p>
+                <p class="text-sm text-gray-500 mt-1">Manual & Script</p>
+            </div>
+            <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-bullhorn text-yellow-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ CARD SLIDER / BANNER -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Slider / Banner</p>
+                <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                    {{ stats.total_banners }}
+                </p>
+                <p class="text-sm text-gray-500 mt-1">Aktif & Nonaktif</p>
+            </div>
+            <div class="w-12 h-12 bg-pink-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-images text-pink-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6">
+    <!-- Recent News -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="p-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+            <h2 class="font-bold text-gray-900 dark:text-white">Berita Terbaru</h2>
+            <a href="{{ url_for('admin.news_list') }}" class="text-sm text-primary-600 hover:underline">Lihat Semua</a>
+        </div>
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for news in recent_news %}
+            <div class="p-4 flex items-center gap-4">
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-gray-900 dark:text-white truncate">{{ news.title }}</p>
+                    <p class="text-sm text-gray-500">{{ news.created_at.strftime('%d %b %Y') }}</p>
+                </div>
+                <span class="px-2 py-1 text-xs rounded-full {% if news.status == 'published' %}bg-green-100 text-green-600{% else %}bg-gray-100 text-gray-600{% endif %}">
+                    {{ news.status }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- API Status -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="p-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+            <h2 class="font-bold text-gray-900 dark:text-white">Status API</h2>
+            <a href="{{ url_for('admin.api_config_list') }}" class="text-sm text-primary-600 hover:underline">Kelola API</a>
+        </div>
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for api in api_configs %}
+            <div class="p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                        <i class="fas fa-plug text-gray-500"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">{{ api.name|capitalize }}</p>
+                        <p class="text-xs text-gray-500">{{ api.request_count }} requests</p>
+                    </div>
+                </div>
+                <div>
+                    {% if api.last_error %}
+                        <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                    {% elif api.last_success %}
+                        <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                    {% else %}
+                        <span class="w-3 h-3 bg-gray-400 rounded-full"></span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="mt-6 bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+    <h2 class="font-bold text-gray-900 dark:text-white mb-4">Aksi Cepat</h2>
+    <div class="flex flex-wrap gap-3">
+        <a href="{{ url_for('admin.news_create') }}" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg">
+            <i class="fas fa-plus mr-2"></i>Tambah Berita
+        </a>
+        <a href="{{ url_for('admin.ads_list') }}" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg">
+            <i class="fas fa-bullhorn mr-2"></i>Kelola Iklan
+        </a>
+        <a href="{{ url_for('admin.banner_list') }}" class="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-lg">
+            <i class="fas fa-images mr-2"></i>Kelola Slider
+        </a>
+        <a href="{{ url_for('admin.settings') }}" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg">
+            <i class="fas fa-cog mr-2"></i>Pengaturan
+        </a>
+    </div>
+</div>
+{% endblock %}

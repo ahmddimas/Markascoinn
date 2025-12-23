@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ site_name }} - Portal Berita Cryptocurrency Indonesia{% endblock %}
+
+{% block content %}
+<!-- Crypto Ticker -->
+<div class="bg-gray-900 text-white overflow-hidden py-2">
+    <div id="cryptoTicker" class="flex items-center gap-8 animate-pulse">
+        <span class="text-gray-500 text-sm px-4">Memuat harga...</span>
+    </div>
+</div>
+
+<!-- Banner Slider -->
+{% if banners %}
+<section class="relative">
+    <div class="swiper bannerSwiper">
+        <div class="swiper-wrapper">
+            {% for banner in banners %}
+            <div class="swiper-slide">
+                <div class="relative h-[400px] md:h-[500px] bg-cover bg-center" style="background-image: url('{{ banner.image_url }}')">
+                    <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent"></div>
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                            <div class="max-w-2xl">
+                                <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">{{ banner.title }}</h2>
+                                {% if banner.subtitle %}
+                                <p class="text-lg text-gray-200 mb-6">{{ banner.subtitle }}</p>
+                                {% endif %}
+                                {% if banner.link_url %}
+                                <a href="{{ banner.link_url }}" class="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg transition-colors">
+                                    {{ banner.link_text or 'Selengkapnya' }} <i class="fas fa-arrow-right"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+    </div>
+</section>
+{% else %}
+<!-- Default Hero jika tidak ada banner -->
+<section class="bg-gradient-to-br from-gray-900 via-primary-900 to-gray-900 text-white py-16 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-4xl lg:text-6xl font-bold mb-6">Portal Berita <span class="gradient-text">Cryptocurrency</span> Indonesia</h1>
+        <p class="text-lg text-gray-300 mb-8 max-w-2xl mx-auto">Dapatkan berita terkini, analisis mendalam, dan insight pasar cryptocurrency.</p>
+        <div class="flex flex-wrap gap-4 justify-center">
+            <a href="{{ url_for('main.news_list') }}" class="px-8 py-4 bg-primary-600 hover:bg-primary-700 rounded-xl font-semibold shadow-lg"><i class="fas fa-newspaper mr-2"></i>Baca Berita</a>
+            <a href="{{ url_for('main.analysis') }}" class="px-8 py-4 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl font-semibold"><i class="fas fa-chart-line mr-2"></i>Lihat Analisis</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Breaking News -->
+{% if breaking_news %}
+<div class="bg-red-600 text-white py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <a href="{{ url_for('main.news_detail', slug=breaking_news.slug) }}" class="flex items-center gap-4">
+            <span class="px-3 py-1 bg-white text-red-600 text-xs font-bold rounded animate-pulse">BREAKING</span>
+            <span class="font-medium truncate">{{ breaking_news.title }}</span>
+            <i class="fas fa-arrow-right ml-auto flex-shrink-0"></i>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Welcome Message for Logged In Users -->
+{% if current_user.is_authenticated %}
+<div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="{{ current_user.get_avatar_url() }}" alt="" class="w-10 h-10 rounded-full border-2 border-white/50">
+            <div>
+                <p class="font-semibold">Halo, {{ current_user.full_name or current_user.username }}! 👋</p>
+                <p class="text-sm text-primary-100">Selamat datang kembali di {{ site_name }}</p>
+            </div>
+        </div>
+        <a href="{{ url_for('forum.live_chat') }}" class="hidden md:flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors">
+            <i class="fas fa-comment-dots"></i> Live Chat
+            <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Market Overview Quick Stats -->
+<section class="py-6 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {% if global_stats %}
+            <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+                <p class="text-sm text-gray-500 dark:text-gray-400">Market Cap</p>
+                <p class="text-xl font-bold text-gray-900 dark:text-white">${{ '{:,.0f}'.format((global_stats.total_market_cap.usd|default(0)) / 1000000000000) }}T</p>
+            </div>
+            <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+                <p class="text-sm text-gray-500 dark:text-gray-400">Volume 24h</p>
+                <p class="text-xl font-bold text-gray-900 dark:text-white">${{ '{:,.0f}'.format((global_stats.total_volume.usd|default(0)) / 1000000000) }}B</p>
+            </div>
+            <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+                <p class="text-sm text-gray-500 dark:text-gray-400">BTC Dominance</p>
+                <p class="text-xl font-bold text-gray-900 dark:text-white">{{ '%.1f'|format(global_stats.market_cap_percentage.btc|default(0)) }}%</p>
+            </div>
+            {% endif %}
+            {% if fear_greed %}
+            <div class="text-center p-4 rounded-xl {% if fear_greed.value|int <= 25 %}bg-red-100 dark:bg-red-900/30{% elif fear_greed.value|int <= 45 %}bg-orange-100 dark:bg-orange-900/30{% elif fear_greed.value|int <= 55 %}bg-yellow-100 dark:bg-yellow-900/30{% else %}bg-green-100 dark:bg-green-900/30{% endif %}">
+                <p class="text-sm text-gray-500 dark:text-gray-400">Fear & Greed</p>
+                <p class="text-xl font-bold">{{ fear_greed.value }} - {{ fear_greed.value_classification }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid lg:grid-cols-3 gap-8">
+        
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-10">
+            
+            <!-- Featured News -->
+            {% if featured_news %}
+            <section>
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white"><i class="fas fa-star text-yellow-500 mr-2"></i>Berita Unggulan</h2>
+                </div>
+                
+                <div class="grid gap-6">
+                    {% for news in featured_news[:1] %}
+                    <article class="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 card-hover lg:flex">
+                        <a href="{{ url_for('main.news_detail', slug=news.slug) }}" class="block lg:w-2/5 relative overflow-hidden">
+                            <div class="aspect-video lg:h-full">
+                                <img src="{{ news.thumbnail if news.thumbnail and news.thumbnail.startswith('http') else 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=800' }}" alt="{{ news.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            </div>
+                            {% if news.is_breaking %}<span class="absolute top-3 left-3 px-3 py-1 bg-red-500 text-white text-xs font-bold rounded-full">BREAKING</span>{% endif %}
+                        </a>
+                        <div class="p-6 lg:w-3/5 lg:flex lg:flex-col lg:justify-center">
+                            {% if news.category %}<span class="text-xs font-medium text-primary-600 dark:text-primary-400 uppercase">{{ news.category.name }}</span>{% endif %}
+                            <a href="{{ url_for('main.news_detail', slug=news.slug) }}"><h3 class="text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mt-2 mb-3 line-clamp-2 group-hover:text-primary-600">{{ news.title }}</h3></a>
+                            <p class="text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">{{ news.excerpt or '' }}</p>
+                            <div class="flex items-center gap-4 text-sm text-gray-500">
+                                {% if news.author %}<span class="flex items-center gap-2"><img src="{{ news.author.get_avatar_url() }}" class="w-6 h-6 rounded-full">{{ news.author.username }}</span>{% endif %}
+                                <span><i class="far fa-clock mr-1"></i>{{ time_ago(news.published_at) }}</span>
+                                <span><i class="far fa-eye mr-1"></i>{{ format_number(news.views) }}</span>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                    
+                    {% if featured_news|length > 1 %}
+                    <div class="grid md:grid-cols-2 gap-6">
+                        {% for news in featured_news[1:3] %}
+                        <article class="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 card-hover">
+                            <a href="{{ url_for('main.news_detail', slug=news.slug) }}" class="block relative overflow-hidden aspect-video">
+                                <img src="{{ news.thumbnail if news.thumbnail and news.thumbnail.startswith('http') else 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=800' }}" alt="{{ news.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                {% if news.category %}<span class="absolute bottom-3 left-3 px-3 py-1 bg-white/90 dark:bg-gray-900/90 text-xs font-medium rounded-full" style="color: {{ news.category.color }}">{{ news.category.name }}</span>{% endif %}
+                            </a>
+                            <div class="p-5">
+                                <a href="{{ url_for('main.news_detail', slug=news.slug) }}"><h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-primary-600">{{ news.title }}</h3></a>
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    <span>{{ time_ago(news.published_at) }}</span>
+                                    <span><i class="far fa-eye mr-1"></i>{{ format_number(news.views) }}</span>
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+            
+            <!-- Latest News -->
+            <section>
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white"><i class="fas fa-clock text-primary-500 mr-2"></i>Berita Terbaru</h2>
+                    <a href="{{ url_for('main.news_list') }}" class="text-primary-600 hover:text-primary-700 font-medium">Lihat Semua <i class="fas fa-arrow-right ml-1"></i></a>
+                </div>
+                
+                {% if latest_news %}
+                <div class="grid md:grid-cols-2 gap-6">
+                    {% for news in latest_news %}
+                    <article class="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 card-hover">
+                        <a href="{{ url_for('main.news_detail', slug=news.slug) }}" class="block relative overflow-hidden aspect-video">
+                            <img src="{{ news.thumbnail if news.thumbnail and news.thumbnail.startswith('http') else 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=800' }}" alt="{{ news.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            {% if news.category %}<span class="absolute bottom-3 left-3 px-3 py-1 bg-white/90 dark:bg-gray-900/90 text-xs font-medium rounded-full" style="color: {{ news.category.color }}"><i class="{{ news.category.icon }} mr-1"></i>{{ news.category.name }}</span>{% endif %}
+                        </a>
+                        <div class="p-5">
+                            <a href="{{ url_for('main.news_detail', slug=news.slug) }}"><h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-primary-600">{{ news.title }}</h3></a>
+                            {% if news.excerpt %}<p class="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">{{ news.excerpt }}</p>{% endif %}
+                            <div class="flex items-center justify-between text-xs text-gray-500">
+                                <span>{{ time_ago(news.published_at) }}</span>
+                                <span><i class="far fa-eye mr-1"></i>{{ format_number(news.views) }}</span>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-2xl">
+                    <i class="fas fa-newspaper text-4xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500">Belum ada berita</p>
+                </div>
+                {% endif %}
+            </section>
+            
+            <!-- API News -->
+            {% if api_news %}
+            <section>
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white"><i class="fas fa-globe text-green-500 mr-2"></i>Berita Global</h2>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
+                    {% for news in api_news[:6] %}
+                    <a href="{{ news.url }}" target="_blank" rel="noopener" class="flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <div class="flex-1">
+                            <h3 class="font-medium text-gray-900 dark:text-white mb-1 line-clamp-2">{{ news.title }}</h3>
+                            <div class="flex items-center gap-3 text-xs text-gray-500">
+                                <span>{{ news.source }}</span>
+                                {% if news.currencies %}<span class="text-primary-500">{{ news.currencies|join(', ') }}</span>{% endif %}
+                            </div>
+                        </div>
+                        <i class="fas fa-external-link-alt text-gray-400 mt-1"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+            
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            
+            <!-- Harga Crypto -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2"><i class="fas fa-chart-line text-primary-500"></i>Harga Crypto</h3>
+                <div id="sidebarPrices" class="space-y-3">
+                    {% for coin in top_coins[:5] %}
+                    <a href="{{ url_for('main.coin_detail', coin_id=coin.id) }}" class="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <div class="flex items-center gap-3">
+                            <img src="{{ coin.image }}" alt="{{ coin.name }}" class="w-8 h-8">
+                            <div>
+                                <span class="font-medium text-gray-900 dark:text-white">{{ coin.symbol|upper }}</span>
+                                <p class="text-xs text-gray-500">{{ coin.name }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-medium text-gray-900 dark:text-white text-sm">{{ format_currency(coin.current_price) }}</p>
+                            <span class="text-xs {% if coin.price_change_percentage_24h >= 0 %}text-green-500{% else %}text-red-500{% endif %}">
+                                {{ '+' if coin.price_change_percentage_24h >= 0 else '' }}{{ '%.2f'|format(coin.price_change_percentage_24h|default(0)) }}%
+                            </span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <a href="{{ url_for('main.analysis') }}" class="block text-center text-sm text-primary-600 hover:text-primary-700 mt-4 font-medium">Lihat Semua <i class="fas fa-arrow-right ml-1"></i></a>
+            </div>
+            
+            <!-- Trending Coins -->
+            {% if trending_coins %}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2"><i class="fas fa-fire text-orange-500"></i>Trending</h3>
+                <div class="space-y-3">
+                    {% for item in trending_coins[:5] %}
+                    {% set coin = item.item %}
+                    <div class="flex items-center gap-3 p-2">
+                        <span class="w-6 h-6 flex items-center justify-center bg-orange-100 dark:bg-orange-900/30 text-orange-600 rounded-full text-xs font-bold">{{ loop.index }}</span>
+                        <img src="{{ coin.small }}" alt="{{ coin.name }}" class="w-6 h-6 rounded-full">
+                        <div class="flex-1">
+                            <span class="font-medium text-gray-900 dark:text-white text-sm">{{ coin.name }}</span>
+                            <span class="text-xs text-gray-500 ml-1">{{ coin.symbol }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Advertisement Slot -->
+            {% for ad in sidebar_ads %}
+            {% if ad.is_valid() %}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700">
+                {% if ad.ad_type == 'manual' and ad.image_url %}
+                <a href="{{ ad.target_url or '#' }}" target="_blank" rel="noopener sponsored" onclick="fetch('/api/ads/{{ ad.id }}/click', {method:'POST'})">
+                    <img src="{{ ad.image_url }}" alt="{{ ad.alt_text or ad.name }}" class="w-full">
+                </a>
+                <p class="text-xs text-gray-400 text-center py-1">Iklan</p>
+                {% elif ad.ad_type == 'google_adsense' and ad.ad_slot %}
+                <ins class="adsbygoogle" style="display:block" data-ad-client="{{ ad.ad_slot }}" data-ad-format="{{ ad.ad_format }}"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                {% elif ad.ad_type == 'custom_script' and ad.custom_code %}
+                {{ ad.custom_code|safe }}
+                {% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+            
+            <!-- Popular News -->
+            {% if popular_news %}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2"><i class="fas fa-fire-alt text-red-500"></i>Populer</h3>
+                <div class="space-y-4">
+                    {% for news in popular_news[:5] %}
+                    <a href="{{ url_for('main.news_detail', slug=news.slug) }}" class="flex gap-3 group">
+                        <img src="{{ news.thumbnail if news.thumbnail and news.thumbnail.startswith('http') else 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=200' }}" alt="" class="w-20 h-14 object-cover rounded-lg flex-shrink-0">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary-600 line-clamp-2">{{ news.title }}</h4>
+                            <span class="text-xs text-gray-500">{{ format_number(news.views) }} views</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Kategori -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2"><i class="fas fa-tags text-primary-500"></i>Kategori</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for cat in categories %}
+                    <a href="{{ url_for('main.category_news', slug=cat.slug) }}" class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-primary-100 dark:hover:bg-primary-900/30 rounded-lg text-sm font-medium transition-colors" style="color: {{ cat.color }}">
+                        <i class="{{ cat.icon }} mr-1"></i>{{ cat.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Diskusi Terbaru -->
+            {% if latest_discussions %}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2"><i class="fas fa-comments text-green-500"></i>Diskusi</h3>
+                <div class="space-y-3">
+                    {% for post in latest_discussions %}
+                    <a href="{{ url_for('forum.post_detail', slug=post.slug) }}" class="block p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                        <h4 class="text-sm font-medium text-gray-900 dark:text-white line-clamp-1">{{ post.title }}</h4>
+                        <div class="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                            <span>{{ post.author.username }}</span>
+                            <span>•</span>
+                            <span>{{ post.comments.count() }} balasan</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <a href="{{ url_for('forum.index') }}" class="block text-center text-sm text-primary-600 hover:text-primary-700 mt-4 font-medium">Ke Forum <i class="fas fa-arrow-right ml-1"></i></a>
+            </div>
+            {% endif %}
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Initialize Banner Slider
+new Swiper('.bannerSwiper', {
+    loop: true,
+    autoplay: { delay: 5000, disableOnInteraction: false },
+    pagination: { el: '.swiper-pagination', clickable: true },
+    navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+    effect: 'fade',
+    fadeEffect: { crossFade: true }
+});
+
+// Crypto Ticker
+function loadTicker() {
+    fetch('/api/crypto/prices?limit=10')
+        .then(r => r.json())
+        .then(data => {
+            if (data.success && data.data) {
+                const html = data.data.map(c => `
+                    <div class="flex items-center gap-3 px-4 whitespace-nowrap">
+                        <img src="${c.image}" class="w-5 h-5">
+                        <span class="font-medium">${c.symbol.toUpperCase()}</span>
+                        <span class="text-gray-300">Rp ${(c.current_price >= 1000000 ? (c.current_price/1000000).toFixed(2)+'Jt' : c.current_price.toLocaleString('id-ID'))}</span>
+                        <span class="${c.price_change_percentage_24h >= 0 ? 'text-green-400' : 'text-red-400'}">${c.price_change_percentage_24h >= 0 ? '+' : ''}${c.price_change_percentage_24h?.toFixed(2) || 0}%</span>
+                    </div>
+                `).join('');
+                document.getElementById('cryptoTicker').innerHTML = html + html;
+                document.getElementById('cryptoTicker').classList.remove('animate-pulse');
+                document.getElementById('cryptoTicker').style.animation = 'ticker 30s linear infinite';
+            }
+        }).catch(() => {});
+}
+loadTicker();
+setInterval(loadTicker, 60000);
+</script>
+<style>
+@keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+#cryptoTicker:hover { animation-play-state: paused; }
+.swiper-button-next, .swiper-button-prev { color: white !important; background: rgba(0,0,0,0.3); padding: 30px 20px; border-radius: 8px; }
+.swiper-button-next:after, .swiper-button-prev:after { font-size: 18px !important; }
+</style>
+{% endblock %}

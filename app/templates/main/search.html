@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Pencarian: {{ query }} - {{ site_name }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-r from-gray-800 to-gray-900 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-bold mb-4">Hasil Pencarian</h1>
+        <p class="text-gray-300">Menampilkan hasil untuk: <span class="text-white font-semibold">"{{ query }}"</span></p>
+        <form action="{{ url_for('main.search') }}" method="GET" class="mt-6 max-w-xl">
+            <div class="relative">
+                <input type="text" name="q" value="{{ query }}" placeholder="Cari berita..." class="w-full pl-12 pr-4 py-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-primary-500">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-2 bg-primary-600 hover:bg-primary-700 rounded-lg">Cari</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {% if results and results.items %}
+    <p class="text-gray-600 mb-6">Ditemukan {{ results.total }} hasil</p>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for news in results.items %}
+        <article class="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700">
+            <a href="{{ url_for('main.news_detail', slug=news.slug) }}" class="block relative overflow-hidden aspect-video">
+                <img src="{{ news.thumbnail if news.thumbnail and news.thumbnail.startswith('http') else 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=600' }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+            </a>
+            <div class="p-5">
+                <a href="{{ url_for('main.news_detail', slug=news.slug) }}"><h3 class="font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-primary-600">{{ news.title }}</h3></a>
+                <span class="text-xs text-gray-500">{{ time_ago(news.published_at) }}</span>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% if results.pages > 1 %}
+    <nav class="flex justify-center mt-12 gap-2">
+        {% for p in results.iter_pages() %}{% if p %}<a href="{{ url_for('main.search', q=query, page=p) }}" class="px-4 py-2 rounded-lg {% if p == results.page %}bg-primary-600 text-white{% else %}bg-white border{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl">
+        <i class="fas fa-search text-5xl text-gray-300 mb-4"></i>
+        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Tidak Ditemukan</h3>
+        <p class="text-gray-500 mb-6">Tidak ada hasil untuk "{{ query }}"</p>
+        <a href="{{ url_for('main.news_list') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-xl"><i class="fas fa-newspaper"></i>Lihat Semua Berita</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

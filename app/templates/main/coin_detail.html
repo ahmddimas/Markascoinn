@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ coin.name }} - {{ site_name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="{{ url_for('main.index') }}" class="hover:text-primary-600">Beranda</a><i class="fas fa-chevron-right text-xs"></i>
+        <a href="{{ url_for('main.analysis') }}" class="hover:text-primary-600">Analisis</a><i class="fas fa-chevron-right text-xs"></i>
+        <span class="text-gray-900 dark:text-white">{{ coin.name }}</span>
+    </nav>
+    
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="flex items-center gap-4">
+                <img src="{{ coin.image.large }}" class="w-16 h-16">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{{ coin.name }}</h1>
+                        <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 text-sm font-medium rounded-full uppercase">{{ coin.symbol }}</span>
+                        <span class="px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-600 text-sm font-medium rounded-full">Rank #{{ coin.market_cap_rank }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-4xl font-bold text-gray-900 dark:text-white">{{ format_currency(coin.market_data.current_price.idr) }}</p>
+                <span class="text-lg {% if coin.market_data.price_change_percentage_24h >= 0 %}text-green-500{% else %}text-red-500{% endif %}">
+                    <i class="fas {% if coin.market_data.price_change_percentage_24h >= 0 %}fa-caret-up{% else %}fa-caret-down{% endif %} mr-1"></i>{{ '%.2f'|format(coin.market_data.price_change_percentage_24h|default(0)) }}% (24h)
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid lg:grid-cols-2 gap-8">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Statistik Pasar</h2>
+            <div class="space-y-4">
+                <div class="flex justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">Market Cap</span>
+                    <span class="font-medium text-gray-900 dark:text-white">{{ format_currency(coin.market_data.market_cap.idr) }}</span>
+                </div>
+                <div class="flex justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">Volume 24h</span>
+                    <span class="font-medium text-gray-900 dark:text-white">{{ format_currency(coin.market_data.total_volume.idr) }}</span>
+                </div>
+                <div class="flex justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">24h High</span>
+                    <span class="font-medium text-gray-900 dark:text-white">{{ format_currency(coin.market_data.high_24h.idr) }}</span>
+                </div>
+                <div class="flex justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">24h Low</span>
+                    <span class="font-medium text-gray-900 dark:text-white">{{ format_currency(coin.market_data.low_24h.idr) }}</span>
+                </div>
+                <div class="flex justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">All-Time High</span>
+                    <span class="font-medium text-gray-900 dark:text-white">{{ format_currency(coin.market_data.ath.idr) }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Perubahan Harga</h2>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">1 Jam</span>
+                    <span class="font-medium {% if coin.market_data.price_change_percentage_1h_in_currency.idr >= 0 %}text-green-500{% else %}text-red-500{% endif %}">{{ '%.2f'|format(coin.market_data.price_change_percentage_1h_in_currency.idr|default(0)) }}%</span>
+                </div>
+                <div class="flex justify-between items-center py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">24 Jam</span>
+                    <span class="font-medium {% if coin.market_data.price_change_percentage_24h >= 0 %}text-green-500{% else %}text-red-500{% endif %}">{{ '%.2f'|format(coin.market_data.price_change_percentage_24h|default(0)) }}%</span>
+                </div>
+                <div class="flex justify-between items-center py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">7 Hari</span>
+                    <span class="font-medium {% if coin.market_data.price_change_percentage_7d >= 0 %}text-green-500{% else %}text-red-500{% endif %}">{{ '%.2f'|format(coin.market_data.price_change_percentage_7d|default(0)) }}%</span>
+                </div>
+                <div class="flex justify-between items-center py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">30 Hari</span>
+                    <span class="font-medium {% if coin.market_data.price_change_percentage_30d >= 0 %}text-green-500{% else %}text-red-500{% endif %}">{{ '%.2f'|format(coin.market_data.price_change_percentage_30d|default(0)) }}%</span>
+                </div>
+                <div class="flex justify-between items-center py-3 border-b border-gray-100 dark:border-gray-700">
+                    <span class="text-gray-500">1 Tahun</span>
+                    <span class="font-medium {% if coin.market_data.price_change_percentage_1y >= 0 %}text-green-500{% else %}text-red-500{% endif %}">{{ '%.2f'|format(coin.market_data.price_change_percentage_1y|default(0)) }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if coin.description and coin.description.en %}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 mt-8">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Tentang {{ coin.name }}</h2>
+        <div class="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-400 text-sm">{{ coin.description.en|truncate(1500)|safe }}</div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

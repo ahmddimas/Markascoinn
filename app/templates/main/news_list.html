@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Berita Crypto - {{ site_name }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-r from-primary-600 to-primary-800 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl lg:text-4xl font-bold mb-4">Berita Cryptocurrency</h1>
+        <p class="text-primary-100 text-lg">Informasi terkini seputar dunia crypto</p>
+        <div class="flex flex-wrap gap-2 mt-6">
+            <a href="{{ url_for('main.news_list') }}" class="px-4 py-2 rounded-full text-sm font-medium {% if not current_category %}bg-white text-primary-600{% else %}bg-white/20 hover:bg-white/30{% endif %}">Semua</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('main.news_list', kategori=cat.slug) }}" class="px-4 py-2 rounded-full text-sm font-medium {% if current_category and current_category.slug == cat.slug %}bg-white text-primary-600{% else %}bg-white/20 hover:bg-white/30{% endif %}"><i class="{{ cat.icon }} mr-1"></i>{{ cat.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2">
+            {% if news.items %}
+            <div class="grid md:grid-cols-2 gap-6">
+                {% for item in news.items %}
+                <article class="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 card-hover">
+                    <a href="{{ url_for('main.news_detail', slug=item.slug) }}" class="block relative overflow-hidden aspect-video">
+                        <img src="{{ item.thumbnail if item.thumbnail and item.thumbnail.startswith('http') else 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=800' }}" alt="{{ item.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        {% if item.category %}<span class="absolute bottom-3 left-3 px-3 py-1 bg-white/90 text-xs font-medium rounded-full" style="color: {{ item.category.color }}"><i class="{{ item.category.icon }} mr-1"></i>{{ item.category.name }}</span>{% endif %}
+                    </a>
+                    <div class="p-5">
+                        <a href="{{ url_for('main.news_detail', slug=item.slug) }}"><h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-primary-600">{{ item.title }}</h3></a>
+                        {% if item.excerpt %}<p class="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">{{ item.excerpt }}</p>{% endif %}
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span>{{ time_ago(item.published_at) }}</span>
+                            <span><i class="far fa-eye mr-1"></i>{{ format_number(item.views) }}</span>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% if news.pages > 1 %}
+            <nav class="flex justify-center mt-12 gap-2">
+                {% if news.has_prev %}<a href="{{ url_for('main.news_list', page=news.prev_num, kategori=current_category.slug if current_category else None) }}" class="px-4 py-2 bg-white dark:bg-gray-800 border rounded-lg"><i class="fas fa-chevron-left"></i></a>{% endif %}
+                {% for p in news.iter_pages() %}{% if p %}<a href="{{ url_for('main.news_list', page=p, kategori=current_category.slug if current_category else None) }}" class="px-4 py-2 rounded-lg {% if p == news.page %}bg-primary-600 text-white{% else %}bg-white dark:bg-gray-800 border{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+                {% if news.has_next %}<a href="{{ url_for('main.news_list', page=news.next_num, kategori=current_category.slug if current_category else None) }}" class="px-4 py-2 bg-white dark:bg-gray-800 border rounded-lg"><i class="fas fa-chevron-right"></i></a>{% endif %}
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl"><i class="fas fa-newspaper text-5xl text-gray-300 mb-4"></i><h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Belum Ada Berita</h3></div>
+            {% endif %}
+        </div>
+        <div class="lg:col-span-1">
+            {% if popular_news %}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4"><i class="fas fa-fire text-red-500 mr-2"></i>Populer</h3>
+                <div class="space-y-4">
+                    {% for item in popular_news %}
+                    <a href="{{ url_for('main.news_detail', slug=item.slug) }}" class="flex gap-3 group">
+                        <img src="{{ item.thumbnail if item.thumbnail and item.thumbnail.startswith('http') else 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=200' }}" class="w-20 h-14 object-cover rounded-lg">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary-600 line-clamp-2">{{ item.title }}</h4>
+                            <span class="text-xs text-gray-500">{{ format_number(item.views) }} views</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+<!-- Crypto Price Ticker -->
+<div class="bg-gray-900 text-white overflow-hidden py-2">
+    <div class="ticker-wrapper">
+        <div class="ticker-content flex items-center gap-8 animate-ticker" id="cryptoTicker">
+            <!-- Prices will be loaded via JavaScript -->
+            <div class="flex items-center gap-6 whitespace-nowrap">
+                <span class="text-gray-500 text-sm">Memuat harga...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.ticker-wrapper {
+    overflow: hidden;
+    width: 100%;
+}
+.ticker-content {
+    display: flex;
+    animation: ticker 30s linear infinite;
+}
+@keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+.ticker-content:hover {
+    animation-play-state: paused;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadCryptoPrices();
+    setInterval(loadCryptoPrices, 30000);
+});
+
+function loadCryptoPrices() {
+    fetch('/api/crypto/prices?limit=10')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.data) {
+                renderTicker(data.data);
+            }
+        })
+        .catch(err => console.log('Ticker error:', err));
+}
+
+function renderTicker(coins) {
+    const ticker = document.getElementById('cryptoTicker');
+    const html = coins.map(coin => `
+        <div class="flex items-center gap-3 px-4 whitespace-nowrap">
+            <img src="${coin.image}" alt="${coin.symbol}" class="w-5 h-5">
+            <span class="font-medium">${coin.symbol.toUpperCase()}</span>
+            <span class="text-gray-300">Rp ${formatPrice(coin.current_price)}</span>
+            <span class="${coin.price_change_percentage_24h >= 0 ? 'text-green-400' : 'text-red-400'} text-sm">
+                ${coin.price_change_percentage_24h >= 0 ? '+' : ''}${coin.price_change_percentage_24h?.toFixed(2) || 0}%
+            </span>
+        </div>
+    `).join('');
+    
+    ticker.innerHTML = html + html; // Duplicate for seamless loop
+}
+
+function formatPrice(price) {
+    if (price >= 1000000) return (price/1000000).toFixed(2) + ' Jt';
+    if (price >= 1000) return price.toLocaleString('id-ID');
+    return price.toFixed(4);
+}
+</script>

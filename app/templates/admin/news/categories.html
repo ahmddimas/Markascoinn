@@ -1,0 +1,20 @@
+{% extends 'admin/base.html' %}
+{% block title %}Kategori Berita{% endblock %}
+{% block page_title %}Kategori Berita{% endblock %}
+{% block content %}
+<div class="flex justify-end mb-4">
+    <a href="{{ url_for('admin.news_category_create') }}" class="px-4 py-2 bg-primary-600 text-white rounded-lg">
+        <i class="fas fa-plus mr-2"></i>Tambah Kategori
+    </a>
+</div>
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left">Nama</th><th class="px-4 py-3 text-left">Slug</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead>
+        <tbody class="divide-y">
+            {% for cat in categories %}
+            <tr><td class="px-4 py-3"><i class="{{ cat.icon }} mr-2" style="color:{{ cat.color }}"></i>{{ cat.name }}</td><td class="px-4 py-3 text-gray-500">{{ cat.slug }}</td><td class="px-4 py-3 text-right"><a href="{{ url_for('admin.news_category_edit', id=cat.id) }}" class="text-primary-600">Edit</a></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

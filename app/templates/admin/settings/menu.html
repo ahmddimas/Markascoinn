@@ -1,0 +1,12 @@
+{% extends 'admin/base.html' %}
+{% block title %}Kelola Menu{% endblock %}
+{% block page_title %}Kelola Menu{% endblock %}
+{% block content %}
+<div class="flex justify-end mb-4"><a href="{{ url_for('admin.menu_create') }}" class="px-4 py-2 bg-primary-600 text-white rounded-lg"><i class="fas fa-plus mr-2"></i>Tambah Menu</a></div>
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left">Nama</th><th class="px-4 py-3 text-left">URL</th><th class="px-4 py-3 text-left">Posisi</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead>
+        <tbody class="divide-y">{% for menu in menus %}<tr><td class="px-4 py-3"><i class="{{ menu.icon }} mr-2"></i>{{ menu.name }}</td><td class="px-4 py-3 text-sm text-gray-500">{{ menu.url }}</td><td class="px-4 py-3">{{ menu.position }}</td><td class="px-4 py-3 text-right"><form action="{{ url_for('admin.menu_delete', id=menu.id) }}" method="POST" class="inline"><button class="text-red-600 hover:underline">Hapus</button></form></td></tr>{% endfor %}</tbody>
+    </table>
+</div>
+{% endblock %}

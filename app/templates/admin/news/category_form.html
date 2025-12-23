@@ -1,0 +1,18 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="max-w-xl bg-white rounded-xl p-6 shadow-sm">
+    <form method="POST" class="space-y-4">
+        {{ form.hidden_tag() }}
+        <div><label class="block text-sm font-medium mb-2">Nama</label>{{ form.name(class="w-full px-4 py-3 border rounded-lg") }}</div>
+        <div><label class="block text-sm font-medium mb-2">Deskripsi</label>{{ form.description(class="w-full px-4 py-3 border rounded-lg", rows="3") }}</div>
+        <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-sm font-medium mb-2">Icon (FA)</label>{{ form.icon(class="w-full px-4 py-3 border rounded-lg", placeholder="fas fa-...") }}</div>
+            <div><label class="block text-sm font-medium mb-2">Warna</label>{{ form.color(class="w-full px-4 py-3 border rounded-lg", placeholder="#3b82f6") }}</div>
+        </div>
+        <label class="flex items-center gap-2">{{ form.is_active(class="w-4 h-4") }}<span>Aktif</span></label>
+        <div class="flex gap-4"><a href="{{ url_for('admin.news_categories') }}" class="px-6 py-3 bg-gray-200 rounded-lg">Batal</a><button type="submit" class="px-6 py-3 bg-primary-600 text-white rounded-lg">Simpan</button></div>
+    </form>
+</div>
+{% endblock %}

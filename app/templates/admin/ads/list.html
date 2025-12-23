@@ -1,0 +1,106 @@
+{% extends 'admin/base.html' %}
+{% block title %}Kelola Iklan{% endblock %}
+{% block page_title %}Kelola Iklan{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <p class="text-gray-600 dark:text-gray-400">Kelola iklan manual, Google AdSense, atau custom script</p>
+    <a href="{{ url_for('admin.ads_create') }}" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg"><i class="fas fa-plus mr-2"></i>Tambah Iklan</a>
+</div>
+
+<!-- Quick Stats -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700">
+        <p class="text-sm text-gray-500">Total Iklan</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ ads|length }}</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700">
+        <p class="text-sm text-gray-500">Iklan Aktif</p>
+        <p class="text-2xl font-bold text-green-600">{{ ads|selectattr('is_active')|list|length }}</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700">
+        <p class="text-sm text-gray-500">Total Impressions</p>
+        <p class="text-2xl font-bold text-blue-600">{{ ads|sum(attribute='impressions') }}</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700">
+        <p class="text-sm text-gray-500">Total Klik</p>
+        <p class="text-2xl font-bold text-purple-600">{{ ads|sum(attribute='clicks') }}</p>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50 dark:bg-gray-700">
+            <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Iklan</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Tipe</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Posisi</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Impressions</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Klik</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">CTR</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Status</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Aksi</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for ad in ads %}
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                        {% if ad.ad_type == 'manual' and ad.image_url %}
+                        <img src="{{ ad.image_url }}" alt="" class="w-16 h-10 object-cover rounded">
+                        {% else %}
+                        <div class="w-16 h-10 bg-gray-100 dark:bg-gray-700 rounded flex items-center justify-center">
+                            <i class="fas {% if ad.ad_type == 'google_adsense' %}fa-google{% else %}fa-code{% endif %} text-gray-400"></i>
+                        </div>
+                        {% endif %}
+                        <span class="font-medium text-gray-900 dark:text-white">{{ ad.name }}</span>
+                    </div>
+                </td>
+                <td class="px-4 py-3">
+                    <span class="px-2 py-1 text-xs rounded-full
+                        {% if ad.ad_type == 'manual' %}bg-blue-100 text-blue-600
+                        {% elif ad.ad_type == 'google_adsense' %}bg-red-100 text-red-600
+                        {% else %}bg-purple-100 text-purple-600{% endif %}">
+                        {{ ad.ad_type|replace('_', ' ')|title }}
+                    </span>
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-500">{{ ad.position|replace('_', ' ')|title }}</td>
+                <td class="px-4 py-3 text-center text-sm">{{ '{:,}'.format(ad.impressions) }}</td>
+                <td class="px-4 py-3 text-center text-sm">{{ '{:,}'.format(ad.clicks) }}</td>
+                <td class="px-4 py-3 text-center text-sm font-medium {% if ad.get_ctr() > 1 %}text-green-600{% else %}text-gray-500{% endif %}">{{ ad.get_ctr() }}%</td>
+                <td class="px-4 py-3 text-center">
+                    <span class="w-3 h-3 rounded-full inline-block {% if ad.is_active and ad.is_valid() %}bg-green-500{% elif ad.is_active %}bg-yellow-500{% else %}bg-gray-400{% endif %}"></span>
+                </td>
+                <td class="px-4 py-3 text-right space-x-2">
+                    <a href="{{ url_for('admin.ads_edit', id=ad.id) }}" class="text-primary-600 hover:underline">Edit</a>
+                    <form action="{{ url_for('admin.ads_toggle', id=ad.id) }}" method="POST" class="inline">
+                        <button class="text-yellow-600 hover:underline">{{ 'Off' if ad.is_active else 'On' }}</button>
+                    </form>
+                    <form action="{{ url_for('admin.ads_delete', id=ad.id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus iklan ini?')">
+                        <button class="text-red-600 hover:underline">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="px-4 py-8 text-center text-gray-500">Belum ada iklan. <a href="{{ url_for('admin.ads_create') }}" class="text-primary-600">Tambah iklan pertama</a></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Guide -->
+<div class="mt-6 grid md:grid-cols-3 gap-4">
+    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+        <h4 class="font-semibold text-blue-800 dark:text-blue-300 mb-2"><i class="fas fa-image mr-2"></i>Iklan Manual</h4>
+        <p class="text-sm text-blue-700 dark:text-blue-400">Upload gambar dan link tujuan. Cocok untuk promosi produk atau banner affiliate.</p>
+    </div>
+    <div class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+        <h4 class="font-semibold text-red-800 dark:text-red-300 mb-2"><i class="fab fa-google mr-2"></i>Google AdSense</h4>
+        <p class="text-sm text-red-700 dark:text-red-400">Pasang iklan otomatis dari Google. Masukkan Ad Slot ID dari akun AdSense Anda.</p>
+    </div>
+    <div class="p-4 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
+        <h4 class="font-semibold text-purple-800 dark:text-purple-300 mb-2"><i class="fas fa-code mr-2"></i>Custom Script</h4>
+        <p class="text-sm text-purple-700 dark:text-purple-400">Pasang script iklan dari jaringan lain seperti Media.net, PropellerAds, dll.</p>
+    </div>
+</div>
+{% endblock %}

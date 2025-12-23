@@ -1,0 +1,56 @@
+{% extends 'admin/base.html' %}
+{% block title %}Kelola Banner{% endblock %}
+{% block page_title %}Kelola Banner/Slider{% endblock %}
+{% block content %}
+<div class="flex justify-end mb-6">
+    <a href="{{ url_for('admin.banner_create') }}" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg"><i class="fas fa-plus mr-2"></i>Tambah Banner</a>
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50 dark:bg-gray-700">
+            <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Preview</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Judul</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Urutan</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Aksi</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for banner in banners %}
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <td class="px-4 py-3">
+                    <img src="{{ banner.image_url }}" alt="" class="w-24 h-14 object-cover rounded">
+                </td>
+                <td class="px-4 py-3">
+                    <p class="font-medium text-gray-900 dark:text-white">{{ banner.title }}</p>
+                    <p class="text-sm text-gray-500 line-clamp-1">{{ banner.subtitle or '-' }}</p>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ banner.order }}</td>
+                <td class="px-4 py-3">
+                    <span class="px-2 py-1 text-xs rounded-full {% if banner.is_active %}bg-green-100 text-green-600{% else %}bg-gray-100 text-gray-600{% endif %}">
+                        {{ 'Aktif' if banner.is_active else 'Nonaktif' }}
+                    </span>
+                </td>
+                <td class="px-4 py-3 text-right space-x-2">
+                    <a href="{{ url_for('admin.banner_edit', id=banner.id) }}" class="text-primary-600 hover:underline">Edit</a>
+                    <form action="{{ url_for('admin.banner_toggle', id=banner.id) }}" method="POST" class="inline">
+                        <button class="text-yellow-600 hover:underline">{{ 'Nonaktifkan' if banner.is_active else 'Aktifkan' }}</button>
+                    </form>
+                    <form action="{{ url_for('admin.banner_delete', id=banner.id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus banner ini?')">
+                        <button class="text-red-600 hover:underline">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">Belum ada banner</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+    <p class="text-sm text-blue-800 dark:text-blue-300"><i class="fas fa-info-circle mr-2"></i><strong>Tips:</strong> Gunakan gambar dengan rasio 16:9 dan resolusi minimal 1920x1080 untuk hasil terbaik. Banner akan ditampilkan sebagai slider di halaman utama.</p>
+</div>
+{% endblock %}

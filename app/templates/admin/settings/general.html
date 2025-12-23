@@ -1,0 +1,39 @@
+{% extends 'admin/base.html' %}
+{% block title %}Pengaturan{% endblock %}
+{% block page_title %}Pengaturan Website{% endblock %}
+{% block content %}
+<div class="max-w-3xl bg-white rounded-xl p-6 shadow-sm">
+    <form method="POST" enctype="multipart/form-data" class="space-y-6">{{ form.hidden_tag() }}
+        <div class="grid md:grid-cols-2 gap-4">
+            <div><label class="block text-sm font-medium mb-2">Nama Website</label>{{ form.site_name(class="w-full px-4 py-3 border rounded-lg") }}</div>
+            <div><label class="block text-sm font-medium mb-2">URL Logo</label>{{ form.logo_url(class="w-full px-4 py-3 border rounded-lg") }}</div>
+        </div>
+        <div><label class="block text-sm font-medium mb-2">Deskripsi Website</label>{{ form.site_description(class="w-full px-4 py-3 border rounded-lg", rows="2") }}</div>
+        <div><label class="block text-sm font-medium mb-2">Keywords SEO</label>{{ form.site_keywords(class="w-full px-4 py-3 border rounded-lg") }}</div>
+        
+        <h3 class="font-bold pt-4 border-t">Social Media</h3>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div>{{ form.facebook_url(class="w-full px-4 py-3 border rounded-lg", placeholder="Facebook URL") }}</div>
+            <div>{{ form.twitter_url(class="w-full px-4 py-3 border rounded-lg", placeholder="Twitter URL") }}</div>
+            <div>{{ form.instagram_url(class="w-full px-4 py-3 border rounded-lg", placeholder="Instagram URL") }}</div>
+            <div>{{ form.telegram_url(class="w-full px-4 py-3 border rounded-lg", placeholder="Telegram URL") }}</div>
+        </div>
+        
+        <h3 class="font-bold pt-4 border-t">Kontak</h3>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div>{{ form.contact_email(class="w-full px-4 py-3 border rounded-lg", placeholder="Email") }}</div>
+            <div>{{ form.contact_phone(class="w-full px-4 py-3 border rounded-lg", placeholder="Telepon") }}</div>
+        </div>
+        
+        <h3 class="font-bold pt-4 border-t">Fitur</h3>
+        <div class="flex flex-wrap gap-6">
+            <label class="flex items-center gap-2">{{ form.enable_forum(class="w-4 h-4") }}<span>Aktifkan Forum</span></label>
+            <label class="flex items-center gap-2">{{ form.enable_comments(class="w-4 h-4") }}<span>Aktifkan Komentar</span></label>
+            <label class="flex items-center gap-2">{{ form.enable_registration(class="w-4 h-4") }}<span>Aktifkan Registrasi</span></label>
+            <label class="flex items-center gap-2">{{ form.maintenance_mode(class="w-4 h-4") }}<span>Mode Maintenance</span></label>
+        </div>
+        
+        <button type="submit" class="px-6 py-3 bg-primary-600 text-white rounded-lg"><i class="fas fa-save mr-2"></i>Simpan Pengaturan</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Tentang Kami - {{ site_name }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <img src="{{ site_logo }}" alt="{{ site_name }}" class="h-20 mx-auto mb-6">
+        <h1 class="text-4xl font-bold mb-4">Tentang {{ site_name }}</h1>
+        <p class="text-xl text-primary-100">Portal Berita Cryptocurrency Terpercaya di Indonesia</p>
+    </div>
+</div>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm border border-gray-100 dark:border-gray-700 mb-8">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Siapa Kami?</h2>
+        <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-6">{{ site_name }} adalah portal berita cryptocurrency terkemuka di Indonesia yang didedikasikan untuk memberikan informasi terkini, akurat, dan mendalam seputar dunia aset digital.</p>
+        <p class="text-gray-600 dark:text-gray-400 leading-relaxed">Kami berkomitmen untuk menjadi sumber informasi terpercaya bagi investor, trader, dan enthusiast crypto di Indonesia.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+            <div class="w-16 h-16 bg-primary-100 dark:bg-primary-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4"><i class="fas fa-newspaper text-2xl text-primary-600"></i></div>
+            <h3 class="font-bold text-gray-900 dark:text-white mb-2">Berita Terkini</h3>
+            <p class="text-sm text-gray-500">Update berita crypto real-time</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+            <div class="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4"><i class="fas fa-chart-line text-2xl text-green-600"></i></div>
+            <h3 class="font-bold text-gray-900 dark:text-white mb-2">Analisis Mendalam</h3>
+            <p class="text-sm text-gray-500">Analisis teknikal dan fundamental</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+            <div class="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4"><i class="fas fa-users text-2xl text-purple-600"></i></div>
+            <h3 class="font-bold text-gray-900 dark:text-white mb-2">Komunitas Aktif</h3>
+            <p class="text-sm text-gray-500">Forum diskusi dan live chat</p>
+        </div>
+    </div>
+    <div class="bg-gradient-to-r from-primary-600 to-primary-700 rounded-2xl p-8 text-white text-center">
+        <h2 class="text-2xl font-bold mb-4">Bergabunglah Bersama Kami!</h2>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{{ url_for('auth.register') }}" class="px-8 py-3 bg-white text-primary-600 font-semibold rounded-xl hover:bg-gray-100">Daftar Sekarang</a>
+            <a href="{{ url_for('forum.index') }}" class="px-8 py-3 bg-primary-500 text-white font-semibold rounded-xl hover:bg-primary-400">Gabung Forum</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

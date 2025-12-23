@@ -1,0 +1,113 @@
+<!-- Sidebar -->
+<aside class="space-y-6">
+    <!-- Crypto Prices Widget -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+        <h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white mb-4">
+            <i class="fas fa-chart-line text-primary-500"></i>
+            Harga Crypto
+        </h3>
+        <div id="sidebarCryptoPrices" class="space-y-3">
+            <!-- Loaded via JavaScript -->
+        </div>
+        <a href="{{ url_for('main.analysis') }}" class="block text-center text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 mt-4 font-medium">
+            Lihat Semua <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+    </div>
+    
+    <!-- Popular News -->
+    {% if popular_news %}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+        <h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white mb-4">
+            <i class="fas fa-fire text-orange-500"></i>
+            Berita Populer
+        </h3>
+        <div class="space-y-4">
+            {% for news in popular_news[:5] %}
+            <a href="{{ url_for('main.news_detail', slug=news.slug) }}" class="flex gap-3 group">
+                <img src="{{ news.get_thumbnail_url() }}" alt="" class="w-20 h-14 object-cover rounded-lg flex-shrink-0">
+                <div>
+                    <h4 class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 line-clamp-2 transition-colors">
+                        {{ news.title }}
+                    </h4>
+                    <span class="text-xs text-gray-500">{{ format_number(news.views) }} views</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Advertisement -->
+    {% if sidebar_ads %}
+    <div class="space-y-4">
+        {% for ad in sidebar_ads %}
+            {% if ad.is_valid() %}
+                <div class="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700">
+                    {% if ad.ad_type == 'manual' and ad.image_url %}
+                        <a href="{{ ad.target_url }}" target="_blank" rel="noopener" onclick="trackAdClick({{ ad.id }})">
+                            <img src="{{ ad.image_url }}" alt="{{ ad.name }}" class="w-full">
+                        </a>
+                    {% elif ad.ad_type == 'google' and ad.ad_client %}
+                        <ins class="adsbygoogle"
+                            style="display:block"
+                            data-ad-client="{{ ad.ad_client }}"
+                            data-ad-slot="{{ ad.ad_slot }}"
+                            data-ad-format="auto"></ins>
+                        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                    {% elif ad.ad_type == 'custom' and ad.html_code %}
+                        {{ ad.html_code|safe }}
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Categories -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+        <h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white mb-4">
+            <i class="fas fa-tags text-primary-500"></i>
+            Kategori
+        </h3>
+        <div class="flex flex-wrap gap-2">
+            {% for category in categories %}
+            <a href="{{ url_for('main.category_news', slug=category.slug) }}" 
+                class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-primary-100 dark:hover:bg-primary-900/30 rounded-lg text-sm font-medium transition-colors"
+                style="color: {{ category.color }}">
+                <i class="{{ category.icon }} mr-1"></i>{{ category.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Forum Activity -->
+    {% if latest_discussions %}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+        <h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white mb-4">
+            <i class="fas fa-comments text-green-500"></i>
+            Diskusi Terbaru
+        </h3>
+        <div class="space-y-3">
+            {% for post in latest_discussions %}
+            <a href="{{ url_for('forum.post_detail', slug=post.slug) }}" class="block p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white line-clamp-1">{{ post.title }}</h4>
+                <div class="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                    <span>{{ post.author.username }}</span>
+                    <span>•</span>
+                    <span>{{ post.get_comment_count() }} balasan</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <a href="{{ url_for('forum.index') }}" class="block text-center text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 mt-4 font-medium">
+            Ke Forum <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+    </div>
+    {% endif %}
+</aside>
+
+<script>
+function trackAdClick(adId) {
+    fetch(`/api/ads/${adId}/click`, { method: 'POST' });
+}
+</script>

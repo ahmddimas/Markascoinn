@@ -1,0 +1,110 @@
+<footer class="bg-gray-900 text-gray-300 mt-auto">
+    <!-- Main Footer -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Brand -->
+            <div class="lg:col-span-1">
+                <a href="{{ url_for('main.index') }}" class="flex items-center gap-3 mb-4">
+                    <img src="{{ site_logo }}" alt="{{ site_name }}" class="h-10 w-auto">
+                    <span class="text-xl font-bold text-white">{{ site_name }}</span>
+                </a>
+                <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                    {{ site_description or 'Portal berita cryptocurrency terpercaya di Indonesia. Dapatkan informasi terkini seputar Bitcoin, Ethereum, dan aset kripto lainnya.' }}
+                </p>
+                <div class="flex items-center gap-3">
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-800 hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-800 hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-800 hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-telegram-plane"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-800 hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-800 hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Quick Links -->
+            <div>
+                <h3 class="text-white font-semibold mb-4">Menu Utama</h3>
+                <ul class="space-y-3">
+                    <li><a href="{{ url_for('main.index') }}" class="hover:text-primary-400 transition-colors">Beranda</a></li>
+                    <li><a href="{{ url_for('main.news_list') }}" class="hover:text-primary-400 transition-colors">Berita Terbaru</a></li>
+                    <li><a href="{{ url_for('main.analysis') }}" class="hover:text-primary-400 transition-colors">Analisis Pasar</a></li>
+                    <li><a href="{{ url_for('forum.index') }}" class="hover:text-primary-400 transition-colors">Forum Diskusi</a></li>
+                    <li><a href="{{ url_for('forum.live_chat') }}" class="hover:text-primary-400 transition-colors">Live Chat</a></li>
+                </ul>
+            </div>
+            
+            <!-- Categories -->
+            <div>
+                <h3 class="text-white font-semibold mb-4">Kategori Berita</h3>
+                <ul class="space-y-3">
+                    <li><a href="{{ url_for('main.category_news', slug='bitcoin') }}" class="hover:text-primary-400 transition-colors flex items-center gap-2">
+                        <i class="fab fa-bitcoin text-crypto-btc"></i> Bitcoin
+                    </a></li>
+                    <li><a href="{{ url_for('main.category_news', slug='ethereum') }}" class="hover:text-primary-400 transition-colors flex items-center gap-2">
+                        <i class="fab fa-ethereum text-crypto-eth"></i> Ethereum
+                    </a></li>
+                    <li><a href="{{ url_for('main.category_news', slug='altcoin') }}" class="hover:text-primary-400 transition-colors flex items-center gap-2">
+                        <i class="fas fa-coins text-green-400"></i> Altcoin
+                    </a></li>
+                    <li><a href="{{ url_for('main.category_news', slug='defi') }}" class="hover:text-primary-400 transition-colors flex items-center gap-2">
+                        <i class="fas fa-chart-line text-purple-400"></i> DeFi
+                    </a></li>
+                    <li><a href="{{ url_for('main.category_news', slug='nft') }}" class="hover:text-primary-400 transition-colors flex items-center gap-2">
+                        <i class="fas fa-image text-pink-400"></i> NFT
+                    </a></li>
+                </ul>
+            </div>
+            
+            <!-- Contact -->
+            <div>
+                <h3 class="text-white font-semibold mb-4">Hubungi Kami</h3>
+                <ul class="space-y-3">
+                    <li class="flex items-start gap-3">
+                        <i class="fas fa-envelope mt-1 text-primary-400"></i>
+                        <span>admin@markascoin.com</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fas fa-map-marker-alt mt-1 text-primary-400"></i>
+                        <span>Jakarta, Indonesia</span>
+                    </li>
+                </ul>
+                
+                <div class="mt-6">
+                    <h4 class="text-white font-semibold mb-3">Newsletter</h4>
+                    <form class="flex gap-2">
+                        <input type="email" placeholder="Email Anda" class="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm focus:outline-none focus:border-primary-500">
+                        <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Bar -->
+    <div class="border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-gray-500">
+                    © {{ now().year if now is defined else '2024' }} {{ site_name }}. Dikembangkan oleh <span class="text-primary-400">MarkasCoin Team</span>
+                </p>
+                <div class="flex items-center gap-6 text-sm">
+                    <a href="{{ url_for('main.about') }}" class="hover:text-primary-400 transition-colors">Tentang Kami</a>
+                    <a href="{{ url_for('main.contact') }}" class="hover:text-primary-400 transition-colors">Kontak</a>
+                    <a href="#" class="hover:text-primary-400 transition-colors">Kebijakan Privasi</a>
+                    <a href="#" class="hover:text-primary-400 transition-colors">Syarat & Ketentuan</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

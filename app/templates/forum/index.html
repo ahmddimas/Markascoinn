@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Forum Diskusi - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-green-600 to-teal-600 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl lg:text-4xl font-bold mb-2"><i class="fas fa-comments mr-3"></i>Forum Komunitas</h1>
+                <p class="text-green-100">Diskusi dan berbagi pengetahuan crypto</p>
+            </div>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('forum.create_post') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-white text-green-600 font-semibold rounded-xl hover:bg-green-50"><i class="fas fa-plus"></i>Buat Diskusi</a>
+            {% endif %}
+        </div>
+        <div class="grid grid-cols-3 gap-4 mt-8">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+                <p class="text-2xl font-bold">{{ total_posts }}</p>
+                <p class="text-sm text-green-100">Diskusi</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+                <p class="text-2xl font-bold">{{ total_comments }}</p>
+                <p class="text-sm text-green-100">Balasan</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+                <p class="text-2xl font-bold">{{ total_members }}</p>
+                <p class="text-sm text-green-100">Member</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid lg:grid-cols-4 gap-8">
+        <div class="lg:col-span-1">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 sticky top-24">
+                <h3 class="font-bold text-gray-900 dark:text-white mb-4 px-2">Kategori</h3>
+                <nav class="space-y-1">
+                    <a href="{{ url_for('forum.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary-50 dark:bg-primary-900/20 text-primary-600 font-medium">
+                        <i class="fas fa-layer-group w-5"></i>Semua
+                    </a>
+                    {% for cat in categories %}
+                    <a href="{{ url_for('forum.category', slug=cat.slug) }}" class="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                        <span class="flex items-center gap-3"><i class="{{ cat.icon }} w-5" style="color: {{ cat.color }}"></i>{{ cat.name }}</span>
+                        <span class="text-xs text-gray-400">{{ cat.posts.count() }}</span>
+                    </a>
+                    {% endfor %}
+                </nav>
+                {% if current_user.is_authenticated %}
+                <div class="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700">
+                    <a href="{{ url_for('forum.live_chat') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium">
+                        <i class="fas fa-bolt"></i>Live Chat
+                        <span class="ml-auto w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="lg:col-span-3">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div class="p-4 border-b border-gray-100 dark:border-gray-700">
+                    <h2 class="font-bold text-gray-900 dark:text-white">Diskusi Terbaru</h2>
+                </div>
+                <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                    {% for post in latest_posts %}
+                    <a href="{{ url_for('forum.post_detail', slug=post.slug) }}" class="flex gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <img src="{{ post.author.get_avatar_url() }}" alt="" class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start gap-2">
+                                {% if post.is_pinned %}<span class="px-2 py-0.5 bg-yellow-100 text-yellow-600 text-xs font-medium rounded">PIN</span>{% endif %}
+                                {% if post.is_locked %}<span class="px-2 py-0.5 bg-red-100 text-red-600 text-xs font-medium rounded">LOCKED</span>{% endif %}
+                                <h3 class="font-semibold text-gray-900 dark:text-white line-clamp-1 flex-1">{{ post.title }}</h3>
+                            </div>
+                            <p class="text-sm text-gray-500 line-clamp-1 mt-1">{{ post.content|striptags|truncate(100) }}</p>
+                            <div class="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                                <span>{{ post.author.username }}</span>
+                                <span>•</span>
+                                <span>{{ time_ago(post.created_at) }}</span>
+                                <span>•</span>
+                                <span><i class="fas fa-comment"></i> {{ post.comments.count() }}</span>
+                                <span><i class="fas fa-eye"></i> {{ post.views }}</span>
+                            </div>
+                        </div>
+                        {% if post.category %}
+                        <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium h-fit" style="background-color: {{ post.category.color }}20; color: {{ post.category.color }}">{{ post.category.name }}</span>
+                        {% endif %}
+                    </a>
+                    {% else %}
+                    <div class="p-12 text-center">
+                        <i class="fas fa-comments text-4xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">Belum ada diskusi</p>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('forum.create_post') }}" class="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl"><i class="fas fa-plus"></i>Buat Diskusi Pertama</a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

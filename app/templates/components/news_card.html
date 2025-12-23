@@ -1,0 +1,67 @@
+{% macro render(news, featured=False) %}
+<article class="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 {% if featured %}lg:flex{% endif %}">
+    <a href="{{ url_for('main.news_detail', slug=news.slug) }}" class="block {% if featured %}lg:w-2/5{% endif %} relative overflow-hidden">
+        <div class="aspect-video {% if featured %}lg:aspect-[4/3] lg:h-full{% endif %} relative">
+            <img src="{{ news.get_thumbnail_url() }}" alt="{{ news.title }}" 
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+            
+            {% if news.is_breaking %}
+                <span class="absolute top-3 left-3 px-3 py-1 bg-red-500 text-white text-xs font-bold rounded-full animate-pulse">
+                    BREAKING
+                </span>
+            {% elif news.is_featured %}
+                <span class="absolute top-3 left-3 px-3 py-1 bg-primary-500 text-white text-xs font-bold rounded-full">
+                    UNGGULAN
+                </span>
+            {% endif %}
+            
+            {% if news.category %}
+                <span class="absolute bottom-3 left-3 px-3 py-1 bg-white/90 dark:bg-gray-900/90 text-xs font-medium rounded-full" style="color: {{ news.category.color }}">
+                    <i class="{{ news.category.icon }} mr-1"></i>{{ news.category.name }}
+                </span>
+            {% endif %}
+        </div>
+    </a>
+    
+    <div class="p-5 {% if featured %}lg:w-3/5 lg:flex lg:flex-col lg:justify-center{% endif %}">
+        <a href="{{ url_for('main.news_detail', slug=news.slug) }}" class="block">
+            <h3 class="text-lg {% if featured %}lg:text-2xl{% endif %} font-bold text-gray-900 dark:text-white mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors line-clamp-2">
+                {{ news.title }}
+            </h3>
+        </a>
+        
+        {% if news.excerpt %}
+            <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2 {% if featured %}lg:line-clamp-3{% endif %}">
+                {{ news.excerpt }}
+            </p>
+        {% endif %}
+        
+        <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+            <div class="flex items-center gap-3">
+                {% if news.author %}
+                    <span class="flex items-center gap-1.5">
+                        <img src="{{ news.author.get_avatar_url() }}" alt="{{ news.author.username }}" class="w-5 h-5 rounded-full">
+                        {{ news.author.username }}
+                    </span>
+                {% endif %}
+                <span class="flex items-center gap-1">
+                    <i class="far fa-clock"></i>
+                    {{ time_ago(news.published_at) if news.published_at else time_ago(news.created_at) }}
+                </span>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1">
+                    <i class="far fa-eye"></i>
+                    {{ format_number(news.views) }}
+                </span>
+                <span class="flex items-center gap-1">
+                    <i class="far fa-clock"></i>
+                    {{ news.get_reading_time() }} menit
+                </span>
+            </div>
+        </div>
+    </div>
+</article>
+{% endmacro %}
